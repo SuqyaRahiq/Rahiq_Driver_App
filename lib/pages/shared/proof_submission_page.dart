@@ -12,7 +12,6 @@ import 'package:rahiq_driver/data/storage/auth_storage.dart';
 import 'package:rahiq_driver/main.dart' show localeNotifier;
 import 'package:rahiq_driver/pages/home/home_page.dart';
 import 'package:rahiq_driver/pages/shared/proof_submission_provider.dart';
-import 'package:rahiq_driver/pages/shared/order_delivered_page.dart';
 import 'package:rahiq_driver/pages/shared/image_preview_page.dart';
 import 'package:rahiq_driver/utils/colors.dart';
 import 'package:rahiq_driver/utils/cs_notes.dart';
@@ -159,67 +158,73 @@ class _ProofSubmissionPageState extends State<ProofSubmissionPage> {
         body: Consumer<ProofSubmissionProvider>(
           builder: (context, provider, child) {
             if (provider.isSubmitting) {
-              return Stack(
-                children: [
-                  Positioned(
-                    top: -100,
-                    right: isAr ? null : -100,
-                    left: isAr ? -100 : null,
-                    child: Container(
-                      width: 300,
-                      height: 300,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        gradient: RadialGradient(
-                          colors: [
-                            AppColors.buttonBlueDark.withValues(alpha: 0.15),
-                            Colors.transparent,
-                          ],
-                          stops: const [0.2, 1.0],
-                        ),
-                      ),
-                    ),
-                  ),
-                  Positioned(
-                    bottom: 100,
-                    right: isAr ? -100 : null,
-                    left: isAr ? null : -100,
-                    child: Container(
-                      width: 300,
-                      height: 300,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        gradient: RadialGradient(
-                          colors: [
-                            AppColors.buttonBlueDark.withValues(alpha: 0.15),
-                            Colors.transparent,
-                          ],
-                          stops: const [0.2, 1.0],
-                        ),
-                      ),
-                    ),
-                  ),
-                  Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const WaterLoadingIndicator(size: 32),
-                        const SizedBox(height: 16),
-                        _CyclingStatusText(
-                          messages: [
-                            AppLocalizations.of(context)!.completingOrder,
-                            AppLocalizations.of(context)!.uploadingImages,
-                            AppLocalizations.of(context)!.uploadingVideo,
-                            AppLocalizations.of(context)!.almostThere,
-                          ],
-                          style: const TextStyle(
-                            color: AppColors.buttonBlueDark,
+              // Back is blocked until the upload ends. Leaving midway does
+              // not cancel it, and once it succeeds the submit handler pops a
+              // route, which would no longer be this page's.
+              return PopScope(
+                canPop: false,
+                child: Stack(
+                  children: [
+                    Positioned(
+                      top: -100,
+                      right: isAr ? null : -100,
+                      left: isAr ? -100 : null,
+                      child: Container(
+                        width: 300,
+                        height: 300,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          gradient: RadialGradient(
+                            colors: [
+                              AppColors.buttonBlueDark.withValues(alpha: 0.15),
+                              Colors.transparent,
+                            ],
+                            stops: const [0.2, 1.0],
                           ),
                         ),
-                      ],
+                      ),
                     ),
-                  ),
-                ],
+                    Positioned(
+                      bottom: 100,
+                      right: isAr ? -100 : null,
+                      left: isAr ? null : -100,
+                      child: Container(
+                        width: 300,
+                        height: 300,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          gradient: RadialGradient(
+                            colors: [
+                              AppColors.buttonBlueDark.withValues(alpha: 0.15),
+                              Colors.transparent,
+                            ],
+                            stops: const [0.2, 1.0],
+                          ),
+                        ),
+                      ),
+                    ),
+                    Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const WaterLoadingIndicator(size: 32),
+                          const SizedBox(height: 16),
+                          _CyclingStatusText(
+                            messages: [
+                              AppLocalizations.of(context)!.completingOrder,
+                              AppLocalizations.of(context)!.uploadingImages,
+                              AppLocalizations.of(context)!.uploadingVideo,
+                              AppLocalizations.of(context)!.almostThere,
+                            ],
+                            style: const TextStyle(
+                              color: AppColors.buttonBlueDark,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               );
             }
 
@@ -359,36 +364,25 @@ class _ProofSubmissionPageState extends State<ProofSubmissionPage> {
                                   child: ElevatedButton(
                                     onPressed: provider.canSubmit
                                         ? () async {
-                                            // Both captured before the awaits.
+                                            // All captured before the await.
                                             // `context` here belongs to the
-                                            // Consumer inside this page, and
-                                            // the delivered screen sits on top
-                                            // of it for two seconds — anything
-                                            // that tears this route down in
-                                            // that window leaves
-                                            // `context.mounted` false, and the
-                                            // early return that used to follow
-                                            // then stranded the driver on the
-                                            // proof form with no way home and
-                                            // no error. A NavigatorState
-                                            // belongs to the MaterialApp and
-                                            // outlives any one page.
+                                            // Consumer inside this page, which
+                                            // is on its way out by the time
+                                            // the snackbar shows. A
+                                            // NavigatorState belongs to the
+                                            // MaterialApp and outlives any one
+                                            // page.
                                             final navigator = Navigator.of(
                                               context,
                                             );
+                                            final deliveredMessage =
+                                                AppLocalizations.of(
+                                                  context,
+                                                )!.orderDeliveredMessage;
                                             final goesHome =
                                                 widget.isAutoDelivery;
                                             try {
                                               await provider.submitProofs();
-                                              await navigator.push(
-                                                MaterialPageRoute(
-                                                  builder: (_) =>
-                                                      OrderDeliveredPage(
-                                                        returnsHome: goesHome,
-                                                      ),
-                                                  fullscreenDialog: true,
-                                                ),
-                                              );
                                               if (!navigator.mounted) return;
                                               if (goesHome) {
                                                 // Auto delivery has no order
@@ -410,6 +404,15 @@ class _ProofSubmissionPageState extends State<ProofSubmissionPage> {
                                                 // which refreshes on `true`.
                                                 navigator.pop(true);
                                               }
+                                              CustomSnackbar.show(
+                                                context: navigator.context,
+                                                message: deliveredMessage,
+                                                // Clears the home page's
+                                                // floating nav bar.
+                                                bottomMargin: goesHome
+                                                    ? 117
+                                                    : 24,
+                                              );
                                             } catch (e) {
                                               if (context.mounted) {
                                                 String errorMessage =

@@ -37,12 +37,6 @@ final ValueNotifier<bool> isSplashVisible = ValueNotifier<bool>(true);
 // [CustomCameraScreen] clears this from its dispose.
 final ValueNotifier<bool> isCameraVisible = ValueNotifier<bool>(false);
 
-// True while [OrderDeliveredPage] is on screen. It fills the screen with
-// AppColors.buttonBlueDark, the same colour the splash uses, so the backdrop
-// follows it for the same reason. [OrderDeliveredPage] clears this from its
-// dispose.
-final ValueNotifier<bool> isOrderDeliveredVisible = ValueNotifier<bool>(false);
-
 // The whole app renders at w700. Two things are needed and both are load-
 // bearing:
 //
@@ -138,7 +132,6 @@ class MyApp extends StatelessWidget {
         localeNotifier,
         isSplashVisible,
         isCameraVisible,
-        isOrderDeliveredVisible,
       ]),
       builder: (context, child) {
         final Locale locale = localeNotifier.value;

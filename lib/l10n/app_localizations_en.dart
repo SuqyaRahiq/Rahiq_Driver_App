@@ -390,17 +390,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get proofsUploaded => 'Proofs uploaded successfully!';
 
   @override
-  String get orderDeliveredTitle => 'Order Delivered!';
-
-  @override
   String get orderDeliveredMessage =>
       'The delivery has been confirmed successfully.';
-
-  @override
-  String get goToHome => 'Go to Home';
-
-  @override
-  String get backToOrders => 'Back to Orders';
 
   @override
   String get completeOrders => 'Complete orders';

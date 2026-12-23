@@ -75,11 +75,6 @@ class _ProofSubmissionPageState extends State<ProofSubmissionPage> {
   bool get _isChillerProduct =>
       widget.isAutoOrder && widget.product?.serialNumber == 2;
 
-  /// Campaign deliveries skip the inside image.
-  bool get _isCampaign =>
-      widget.isAutoDelivery &&
-      widget.autoDelivery?.deliveryLocation?.campaign != null;
-
   @override
   void initState() {
     super.initState();
@@ -154,7 +149,6 @@ class _ProofSubmissionPageState extends State<ProofSubmissionPage> {
         isAutoOrder: widget.isAutoOrder,
         isAutoDelivery: widget.isAutoDelivery,
         isChillerProduct: _isChillerProduct,
-        isCampaign: _isCampaign,
         subOrderIds: widget.subOrders,
         initialMosqueFrontImage: widget.initialMosqueFrontImage,
         initialMosqueInsideImage: widget.initialMosqueInsideImage,

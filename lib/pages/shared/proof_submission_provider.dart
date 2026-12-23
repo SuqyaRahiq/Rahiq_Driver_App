@@ -29,10 +29,9 @@ class ProofSubmissionProvider extends ChangeNotifier {
   final bool isAutoDelivery;
   final bool isChillerProduct;
 
-  /// Campaign deliveries need no inside image: only the outside photo, the
+  /// Auto deliveries need no inside image: only the outside photo, the
   /// packages photo and the video.
-  final bool isCampaign;
-  bool get requiresInsideImage => !isCampaign;
+  bool get requiresInsideImage => !isAutoDelivery;
   final List<String> subOrderIds;
   final DriverOrdersApi _api = DriverOrdersApi(ApiClient());
   final DriverAutoDeliveriesApi _autoDeliveriesApi = DriverAutoDeliveriesApi(
@@ -64,7 +63,6 @@ class ProofSubmissionProvider extends ChangeNotifier {
     required this.isAutoOrder,
     this.isAutoDelivery = false,
     this.isChillerProduct = false,
-    this.isCampaign = false,
     required this.subOrderIds,
     String? initialMosqueFrontImage,
     String? initialMosqueInsideImage,

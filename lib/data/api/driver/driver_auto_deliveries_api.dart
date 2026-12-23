@@ -29,8 +29,8 @@ class DriverAutoDeliveriesApi {
   Future<void> confirmAutoDelivery({
     required String deliveryId,
     required String mosqueFrontImage,
-    // Null for campaign deliveries, which only need the outside photo,
-    // the packages photo and the video.
+    // Not collected for auto deliveries, which only need the outside
+    // photo, the packages photo and the video.
     String? mosqueInsideImage,
     required String packagesImage,
     required String deliveryVideo,

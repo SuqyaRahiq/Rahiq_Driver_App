@@ -28,6 +28,11 @@ class ProofSubmissionProvider extends ChangeNotifier {
   final bool isAutoOrder;
   final bool isAutoDelivery;
   final bool isChillerProduct;
+
+  /// Campaign deliveries need no inside image: only the outside photo, the
+  /// packages photo and the video.
+  final bool isCampaign;
+  bool get requiresInsideImage => !isCampaign;
   final List<String> subOrderIds;
   final DriverOrdersApi _api = DriverOrdersApi(ApiClient());
   final DriverAutoDeliveriesApi _autoDeliveriesApi = DriverAutoDeliveriesApi(
@@ -59,6 +64,7 @@ class ProofSubmissionProvider extends ChangeNotifier {
     required this.isAutoOrder,
     this.isAutoDelivery = false,
     this.isChillerProduct = false,
+    this.isCampaign = false,
     required this.subOrderIds,
     String? initialMosqueFrontImage,
     String? initialMosqueInsideImage,
@@ -245,7 +251,7 @@ class ProofSubmissionProvider extends ChangeNotifier {
         final video = p.proofVideo;
 
         if (mosqueFront == null ||
-            mosqueInside == null ||
+            (requiresInsideImage && mosqueInside == null) ||
             packages == null ||
             video == null) {
           return false;
@@ -267,7 +273,7 @@ class ProofSubmissionProvider extends ChangeNotifier {
       if (_proofs.isEmpty) return false;
       final p = _proofs.first;
       return p.mosqueFrontImage != null &&
-          p.mosqueInsideImage != null &&
+          (!requiresInsideImage || p.mosqueInsideImage != null) &&
           p.packagesImage != null &&
           p.proofVideo != null &&
           (!p.deliveredToDifferentMosque ||
@@ -293,7 +299,7 @@ class ProofSubmissionProvider extends ChangeNotifier {
         if (mosqueFront == null) {
           return 'missing_mosque_front_for_${p.subOrderId}';
         }
-        if (mosqueInside == null) {
+        if (requiresInsideImage && mosqueInside == null) {
           return 'missing_mosque_inside_for_${p.subOrderId}';
         }
         if (packages == null) return 'missing_packages_for_${p.subOrderId}';
@@ -315,7 +321,9 @@ class ProofSubmissionProvider extends ChangeNotifier {
       if (_proofs.isEmpty) return 'no_proofs_available';
       final p = _proofs.first;
       if (p.mosqueFrontImage == null) return 'missing_mosque_front';
-      if (p.mosqueInsideImage == null) return 'missing_mosque_inside';
+      if (requiresInsideImage && p.mosqueInsideImage == null) {
+        return 'missing_mosque_inside';
+      }
       if (p.packagesImage == null) return 'missing_packages_image';
       if (p.proofVideo == null) return 'missing_proof_video';
       if (p.deliveredToDifferentMosque &&
@@ -355,7 +363,7 @@ class ProofSubmissionProvider extends ChangeNotifier {
         await _autoDeliveriesApi.confirmAutoDelivery(
           deliveryId: orderId,
           mosqueFrontImage: mosqueFront!,
-          mosqueInsideImage: mosqueInside!,
+          mosqueInsideImage: requiresInsideImage ? mosqueInside! : null,
           packagesImage: packages!,
           deliveryVideo: video!,
         );

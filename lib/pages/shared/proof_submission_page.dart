@@ -75,6 +75,11 @@ class _ProofSubmissionPageState extends State<ProofSubmissionPage> {
   bool get _isChillerProduct =>
       widget.isAutoOrder && widget.product?.serialNumber == 2;
 
+  /// Campaign deliveries skip the inside image.
+  bool get _isCampaign =>
+      widget.isAutoDelivery &&
+      widget.autoDelivery?.deliveryLocation?.campaign != null;
+
   @override
   void initState() {
     super.initState();
@@ -149,6 +154,7 @@ class _ProofSubmissionPageState extends State<ProofSubmissionPage> {
         isAutoOrder: widget.isAutoOrder,
         isAutoDelivery: widget.isAutoDelivery,
         isChillerProduct: _isChillerProduct,
+        isCampaign: _isCampaign,
         subOrderIds: widget.subOrders,
         initialMosqueFrontImage: widget.initialMosqueFrontImage,
         initialMosqueInsideImage: widget.initialMosqueInsideImage,
@@ -1125,33 +1131,37 @@ class _ProofSubmissionPageState extends State<ProofSubmissionPage> {
                   ),
                 ),
                 const SizedBox(width: 16),
-                _buildDottedImagePicker(
-                  context,
-                  label:
-                      (widget.orderType?.toLowerCase() == 'orphanage' ||
-                          widget.orderType?.toLowerCase() == 'orphanages')
-                      ? AppLocalizations.of(context)!.orphanageInsideImage
-                      : (widget.orderType?.toLowerCase() == 'graveyard' ||
-                            widget.orderType?.toLowerCase() == 'graveyards')
-                      ? AppLocalizations.of(context)!.graveyardInsideImage
-                      : AppLocalizations.of(context)!.mosqueInsideImage,
-                  path: proof.mosqueInsideImage,
-                  onPick: (source) => provider.pickSubOrderImage(
+                if (!provider.requiresInsideImage)
+                  // Keeps the outside photo the same size as the tiles below.
+                  const Expanded(child: SizedBox.shrink())
+                else
+                  _buildDottedImagePicker(
                     context,
-                    proof.subOrderId,
-                    'inside',
-                    source,
-                    customerName: cName,
-                    quantity: cQuantity,
-                    customerNote: customerNote,
-                    customerServiceNotes: cNotes,
-                    productName: productName,
+                    label:
+                        (widget.orderType?.toLowerCase() == 'orphanage' ||
+                            widget.orderType?.toLowerCase() == 'orphanages')
+                        ? AppLocalizations.of(context)!.orphanageInsideImage
+                        : (widget.orderType?.toLowerCase() == 'graveyard' ||
+                              widget.orderType?.toLowerCase() == 'graveyards')
+                        ? AppLocalizations.of(context)!.graveyardInsideImage
+                        : AppLocalizations.of(context)!.mosqueInsideImage,
+                    path: proof.mosqueInsideImage,
+                    onPick: (source) => provider.pickSubOrderImage(
+                      context,
+                      proof.subOrderId,
+                      'inside',
+                      source,
+                      customerName: cName,
+                      quantity: cQuantity,
+                      customerNote: customerNote,
+                      customerServiceNotes: cNotes,
+                      productName: productName,
+                    ),
+                    isLoading: provider.isCompressingImage(
+                      proof.subOrderId,
+                      'inside',
+                    ),
                   ),
-                  isLoading: provider.isCompressingImage(
-                    proof.subOrderId,
-                    'inside',
-                  ),
-                ),
               ],
             ),
             const SizedBox(height: 16),
@@ -1435,7 +1445,7 @@ class _ProofSubmissionPageState extends State<ProofSubmissionPage> {
           maxHeight: MediaQuery.of(parentContext).size.height * 0.7,
           minHeight: MediaQuery.of(parentContext).size.height * 0.5,
         ),
-       
+
         color: Colors.transparent,
         child: Column(
           children: [

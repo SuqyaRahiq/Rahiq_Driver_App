@@ -29,7 +29,9 @@ class DriverAutoDeliveriesApi {
   Future<void> confirmAutoDelivery({
     required String deliveryId,
     required String mosqueFrontImage,
-    required String mosqueInsideImage,
+    // Null for campaign deliveries, which only need the outside photo,
+    // the packages photo and the video.
+    String? mosqueInsideImage,
     required String packagesImage,
     required String deliveryVideo,
   }) async {
@@ -37,7 +39,7 @@ class DriverAutoDeliveriesApi {
       final formData = FormData.fromMap({
         if (!mosqueFrontImage.startsWith('http'))
           'mosqueFrontImage': await MultipartFile.fromFile(mosqueFrontImage),
-        if (!mosqueInsideImage.startsWith('http'))
+        if (mosqueInsideImage != null && !mosqueInsideImage.startsWith('http'))
           'mosqueInsideImage': await MultipartFile.fromFile(mosqueInsideImage),
         if (!packagesImage.startsWith('http'))
           'packagesImage': await MultipartFile.fromFile(packagesImage),
